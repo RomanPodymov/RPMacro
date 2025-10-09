@@ -6,7 +6,7 @@ enum EnumMacroError: Error {
     case message(String)
 }
 
-public struct GenerateCurrenciesEnumMacro: DeclarationMacro {
+public struct GenerateEnumMacro: DeclarationMacro {
     public static func expansion(
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
@@ -21,7 +21,9 @@ public struct GenerateCurrenciesEnumMacro: DeclarationMacro {
             throw EnumMacroError.message("Expected an array of string literals")
         }
 
-        let enumName = getStringLiteralValue(expr)
+        let enumName = expr.as(StringLiteralExprSyntax.self).flatMap { stringLiteral in
+            stringLiteral.segments.first?.description
+        } ?? ""
         
         let caseNames = arrayExpr.elements.compactMap {
             $0.expression.as(StringLiteralExprSyntax.self)?
@@ -39,12 +41,4 @@ public struct GenerateCurrenciesEnumMacro: DeclarationMacro {
             """
         ]
     }
-}
-
-func getStringLiteralValue(_ expr: ExprSyntax) -> String {
-    guard let stringLiteral = expr.as(StringLiteralExprSyntax.self) else {
-        return ""
-    }
-
-    return stringLiteral.segments.first?.description ?? ""
 }
