@@ -4,6 +4,6 @@ import SwiftSyntaxMacros
 @main
 struct MyPlugin: CompilerPlugin {
     let providingMacros: [Macro.Type] = [
-        GenerateEnumCasesMacro.self, GenerateCurrenciesEnumMacro.self
+        GenerateCurrenciesEnumMacro.self
     ]
 }
